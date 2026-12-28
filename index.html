@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ჭადრაკი ნულიდან</title>
+<meta name="claude:search" content="ქართული ინტერაქციული ჭადრაკის კურსი დამწყებთათვის. ათი სესია სლაიდებად, დაფებით, ამოცანებით, ტესტებით და უკუკავშირით. Beginner chess lessons in Georgian.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Noto+Serif+Georgian:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#153d2e;--c:#f5ecd7;--o:#c9a227;--bg:#f5ecd7;--fg:#17291f;--card:#fffaf0;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e2419;--fg:#f5ecd7;--card:#173627;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e2419;--fg:#f5ecd7;--card:#173627;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 "Noto Sans Georgian",sans-serif}
+header{background:var(--g);color:var(--c);padding:10px 16px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-bottom:3px solid var(--o)}
+main{max-width:980px;margin:auto;padding:20px 16px}
+h1,h2{font-family:"Noto Serif Georgian",serif;line-height:1.3;margin:0 0 14px}
+.two{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.two>div{flex:1 1 300px;min-width:0}
+.box{background:var(--card);border-left:4px solid var(--o);padding:10px 14px;margin:0 0 14px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);max-width:420px;border:4px solid var(--o);container-type:inline-size}
+.board button{aspect-ratio:1;border:0;padding:0;background:#efe0bb;font-size:9cqw;line-height:1;position:relative;cursor:pointer;min-width:0}
+.board button.d{background:#4d7a5e}.board .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.board .b{color:#101010}
+.board .h{box-shadow:inset 0 0 0 4px var(--o)}.board .m::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#c9a227}
+.board i{position:absolute;left:2px;bottom:1px;font:600 2.6cqw sans-serif;color:#17291f}
+button.a,a.a{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--o);border-radius:6px;padding:7px 12px;margin:4px 4px 4px 0;cursor:pointer;text-decoration:none;display:inline-block}
+button.ok{background:#2e7d4f;color:#fff}button.no{background:#9b3b2e;color:#fff}
+a{color:inherit}.fb{min-height:1.7em;font-weight:600}
+@media print{header,nav{display:none}section{display:block!important;break-inside:avoid}}
+</style></head><body>
+<header><b>♞ ჭადრაკი ნულიდან</b><span><a href="#all">სარჩევი</a> <span id="pos"></span></span></header>
+<main id="app"></main>
+<nav style="text-align:center"><button class="a" id="prev">← უკან</button><button class="a" id="next">შემდეგი →</button></nav>
+<script>
+const START="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR",E="8/8/8/8/8/8/8/8";
+const S=[
+{t:"ისტორია, მიზანი და დაფა",p:["ჭადრაკს ორი მოთამაშე თამაშობს: თეთრი და შავი. თეთრი იწყებს.","მიზანია მოწინააღმდეგის მეფის დაშამათება.","დაფა 8×8 უჯრაა. ვერტიკალები a–h, ჰორიზონტალები 1–8.","ყოველი მოთამაშის მარჯვენა ქვედა კუთხე ღია ფერისაა. ლაზიერი თავის ფერზე დგას: თეთრი d1-ზე, შავი d8-ზე."],f:START,c:"საწყისი განლაგება",x:"ჭადრაკის წინაპარი, ჩატურანგა, ინდოეთში დაახლოებით VI საუკუნეში გაჩნდა. პირველი ოფიციალური მსოფლიო ჩემპიონი ვილჰელმ სტეინიცი გახდა (1886).",q:[["რომელ უჯრაზე დგას თეთრი ლაზიერი თამაშის დასაწყისში?",["d1","e1","d8"],0,"ლაზიერი თავის ფერს ირჩევს: თეთრი ღია d1-ს."]],s:"დაფა სწორად დადე, ლაზიერი თავის ფერზე დააყენე."},
+{t:"ფიგურები და მათი სვლები",p:["♚ მეფე: ერთი უჯრა ნებისმიერი მიმართულებით.","♛ ლაზიერი: სწორად და დიაგონალზე. ♜ ეტლი: სწორად. ♝ კუ: დიაგონალზე.","♞ მხედარი: „L“ ფორმით (2+1). მხოლოდ ის ახტება სხვებს.","♟\uFE0E პაიკი: წინ ერთი (საწყისი ადგილიდან ორიც), კლავს დიაგონალზე, უკან არ დადის.","პირობითი ღირებულება: პაიკი 1, მხედარი 3, კუ 3, ეტლი 5, ლაზიერი 9."],f:"8/8/2B5/6N1/3Q4/8/1P4R1/4K3",c:"დააჭირე ფიგურას და ნახე, სად შეუძლია წასვლა",x:"ქართველი ნონა გაფრინდაშვილი ქალთა მსოფლიო ჩემპიონი იყო 1962–1978 წლებში და პირველი ქალი, რომელმაც დიდოსტატის წოდება მიიღო.",q:[["რომელი ფიგურა ახტება სხვა ფიგურებს?",["კუ","მხედარი","ლაზიერი"],1,"მხოლოდ მხედარი (როქი ცალკე წესია)."],["რამდენ უჯრაზე შეუძლია წასვლა მხედარს კუთხიდან (a1)?",["2","4","8"],0,"მხოლოდ b3 და c2. ცენტრში კი 8-ზე."]],s:"ფიგურა ცენტრში უფრო ძლიერია."},
+{t:"შახი, შამათი, პატი, ფრე",p:["შახი: მეფე დარტყმის ქვეშაა. თავდაცვა: მეფის გაყვანა, დამრტყმელის მოკვლა ან გადაფარვა.","შამათი: შახია და თავდაცვა არ არსებობს.","პატი: შახი არ არის, მაგრამ დასაშვები სვლა არ გაქვს. შედეგი ფრეა.","ფრეა აგრეთვე: შეთანხმება, პოზიციის სამჯერ გამეორება ან 50 სვლა კვლისა და პაიკის სვლის გარეშე (მოთხოვნით), ხუთჯერ გამეორება ან 75 სვლა (ავტომატურად), მკვდარი პოზიცია."],f:"6k1/5ppp/8/8/8/8/8/4R1K1",z:"e1e8",c:"ამოცანა: თეთრი იწყებს, შამათი ერთ სვლაში. დააჭირე ფიგურას, შემდეგ უჯრას.",x:"„შამათი“ სპარსული „შაჰ მათ“-იდან მოდის: მეფე უმწეოა.",q:[["შავის სვლაა: მეფე h8, თეთრი ლაზიერი f7, მეფე g6. რა არის ეს?",["შამათი","პატი","შახი"],1,"h8 არ არის შახში, მაგრამ g8, g7, h7 დარტყმულია."]],s:"შახი + გამოსავალი არ არის = შამათი. შახი არ არის + სვლა არ არის = პატი."},
+{t:"სპეციალური სვლები",p:["როქი: მეფე ორი უჯრით ეტლისკენ, ეტლი მეფეს გადაახტება.","როქი აკრძალულია, თუ მეფე ან ეტლი უკვე დაიძრა, მათ შორის ფიგურაა, მეფე შახშია, გადის ან დგება დარტყმულ უჯრაზე.","En passant: თუ პაიკი ორი უჯრით წავიდა და შენს პაიკს გვერდით ამოუდგა, შეგიძლია მოკლა, თითქოს ერთით წასულიყო. მხოლოდ მომდევნო სვლაზე.","გარდაქმნა: ბოლო ჰორიზონტალზე პაიკი ხდება ლაზიერი, ეტლი, კუ ან მხედარი."],f:"4k3/8/8/3pP3/8/8/8/4K3",z:"e5d6",c:"შავმა ახლახან ითამაშა d7–d5. მოკალი პაიკი En passant-ით.",x:"პაიკის ორუჯრიანი სვლა და En passant თამაშის დაჩქარების შედეგად გაჩნდა შუა საუკუნეების ევროპაში.",q:[["შეიძლება თუ არა მეორე ლაზიერის მიღება?",["კი","არა"],0,"არჩევანი არ არის შეზღუდული დაფაზე დარჩენილი ფიგურებით."],["მეფე შახშია. შეიძლება როქი?",["კი","არა"],1,"შახიდან როქით გასვლა აკრძალულია."]],s:"როქი მეფეს იცავს; En passant მხოლოდ ერთი შანსია."},
+{t:"ნოტაცია და პარტიის წაკითხვა",p:["ფიგურები: K მეფე, Q ლაზიერი, R ეტლი, B კუ, N მხედარი. პაიკს ასო არ აქვს.","Nf3: მხედარი f3-ზე. exd5: e-პაიკი კლავს d5-ზე.","O-O მოკლე როქი, O-O-O გრძელი. + შახი, # შამათი, =Q გარდაქმნა."],f:"rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR",c:"უმოკლესი შამათი: 1.f3 e5 2.g4 Qh4#",x:"ამ პარტიას „სულელის მატი“ ჰქვია: შავი სულ ორ სვლაში იგებს.",q:[["რას ნიშნავს Bxc6+?",["კუმ მოკლა c6-ზე და გამოაცხადა შახი","ეტლი წავიდა c6-ზე და არის შამათი","პაიკი გარდაიქმნა c6-ზე და არის ფრე"],0,"B კუა, x მოკვლა, + შახი."]],s:"ჯერ ფიგურის ასო, შემდეგ უჯრა."},
+{t:"დებიუტი",p:["დაიკავე ცენტრი (e4, d4, e5, d5).","ჯერ მხედრები და კუები გამოიყვანე.","ადრე გააკეთე როქი.","ერთ ფიგურას ზედმეტად ნუ ათამაშებ და ლაზიერს ნაადრევად ნუ გამოიყვან.","შეამოწმე, რას გემუქრება ბოლო სვლა."],f:"r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R",c:"იტალიური პარტია: 1.e4 e5 2.Nf3 Nc6 3.Bc4",x:"იტალიური პარტია ერთ-ერთი უძველესი დებიუტია; მას ჯერ კიდევ XVI–XVII საუკუნეების ოსტატები იკვლევდნენ.",q:[["რომელია საუკეთესო პირველი სვლა ამ სამიდან?",["a4","e4","h4"],1,"e4 იკავებს ცენტრს და ხსნის ლაზიერისა და კუს გზას."]],s:"ცენტრი, განვითარება, როქი."},
+{t:"ტაქტიკა",p:["ორმაგი დარტყმა (fork): ერთი ფიგურა ორს უტევს.","შებოჭვა / გაკვრა (pin): ფიგურა ვერ ან არ უნდა დაიძრას, რადგან უკან უფრო ძვირფასი დგას.","ხაზოვანი დარტყმა (skewer): ძვირფასი ფიგურა იძულებით გადის და უკანა იკარგება.","აღმოჩენილი დარტყმა: ერთი ფიგურა გზას უთმობს მეორის შეტევას."],f:"r3k3/8/8/3N4/8/8/8/4K3",z:"d5c7",c:"ამოცანა: იპოვე მხედრის ორმაგი დარტყმა",x:"მიხაილ ტალი, „ჯადოქარი რიგიდან“, გაბედული მსხვერპლებით გახდა მსოფლიო ჩემპიონი 1960 წელს.",q:[["თეთრი კუ b5, შავი მხედარი c6, შავი მეფე e8, d7 ცარიელია. რა ხერხია?",["ორმაგი დარტყმა","შებოჭვა","პატი"],1,"მხედარი ვერ დაიძვრება: მეფე გაიხსნება."]],p2:["4q3/8/8/4k3/8/8/8/R5K1","a1e1","ხაზოვანი დარტყმა: გამოაცხადე შახი და მოიგე ლაზიერი"],s:"ყოველ სვლაზე ეძებე: შახი, მოკვლა, მუქარა."},
+{t:"პოზიციის შეფასება",p:["მასალა: ვის აქვს მეტი ქულა?","მეფის უსაფრთხოება.","ფიგურების აქტიურობა და ღია ვერტიკალები.","პაიკების სტრუქტურა: გაორებული და იზოლირებული სუსტია, გამსვლელი ძლიერი.","გეგმა: გააუმჯობესე ყველაზე ცუდად მდგომი ფიგურა."],f:"4k3/pp3ppp/8/3P4/8/2P5/2P2PPP/4K3",h:"d5 c2 c3",c:"d5 გამსვლელი პაიკია; c2 და c3 გაორებულია",x:"ფილიდორმა XVIII საუკუნეში პაიკებს ჭადრაკის სული უწოდა.",q:[["ერთ მხარეს ეტლია, მეორეს მხედარი და პაიკი. ვის აქვს მეტი მასალა?",["ეტლის მხარეს","მხედრისა და პაიკის მხარეს","თანაბარია"],0,"5 > 3 + 1. ქულები მხოლოდ ორიენტირია."]],s:"ჯერ შეაფასე, შემდეგ დაგეგმე."},
+{t:"ენდშპილი და მატები",p:["ენდშპილში მეფე აქტიური ფიგურაა.","ლაზიერი + მეფე: ლაზიერით შეავიწროე, მეფე მიიყვანე, ფრთხილად პატთან.","ეტლი + მეფე: მეფეები პირისპირ, ეტლით შახი კიდეზე.","ოპოზიცია: მეფეები ერთი უჯრის დაშორებით; ვისი სვლაც არ არის, უპირატესობა მას აქვს."],f:"7k/8/5K2/8/8/8/6Q1/8",z:"g2g7",c:"ამოცანა: შამათი ერთ სვლაში",x:"ხოსე რაულ კაპაბლანკა, მსოფლიო ჩემპიონი 1921–1927, ენდშპილის დიდოსტატად ითვლება და რჩევას იძლეოდა, სწავლა ენდშპილიდან დაგვეწყო.",q:[["მხოლოდ მეფე და მხედარი მეფის წინააღმდეგ. შედეგი?",["ფრე","მხედრის მხარე იგებს"],0,"შამათი შეუძლებელია: მკვდარი პოზიცია."]],p2:["R5k1/8/6K1/8/8/8/8/8",null,"ეტლის მატის ნიმუში"],s:"მეფე წინ, პატს მოერიდე."},
+{t:"შემაჯამებელი პარტია და ტესტი",p:["პოლ მორფის „ოპერის პარტია“ (პარიზი, 1858).","მიყევი ღილაკით და უყურე: სწრაფი განვითარება, შებოჭვები, მსხვერპლი და შამათი.","ყოველ სვლამდე სცადე გამოიცნო, რას ითამაშებს თეთრი."],f:START,g:1,c:"",x:"მორფიმ ეს პარტია ოპერის ლოჟაში ითამაშა ჰერცოგ ბრაუნშვაიგელისა და გრაფ იზუარის წინააღმდეგ.",q:[["პარტია მთავრდება 17.Rd8#. რას ნიშნავს #?",["შახს","შამათს","პატს"],1,"# შამათია."],["1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? რას ითამაშებ?",["Qxf7#","Qxe5+","Bxf7+"],0,"f7-ზე ლაზიერს კუ იცავს."],["რა უნდა გააკეთო შენი სვლის წინ?",["შეამოწმო მოწინააღმდეგის მუქარა","სწრაფად ითამაშო","ლაზიერი გაიყვანო"],0,"ეს ყველაზე მნიშვნელოვანი ჩვევაა."]],s:"მზად ხარ: ითამაშე, ჩაიწერე და გააანალიზე პარტია."}];
+const G="e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8".split(" ");
+const N="e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#".split(" ");
+const $=(t,h,c)=>{const e=document.createElement(t);if(h!=null)e.innerHTML=h;if(c)e.className=c;return e};
+const sq=i=>"abcdefgh"[i%8]+(8-(i>>3)),ix=s=>(8-s[1])*8+"abcdefgh".indexOf(s[0]);
+const parse=f=>[...f.replace(/\//g,"").replace(/\d/g,n=>".".repeat(n))];
+const col=p=>p=="."?0:p==p.toUpperCase()?1:-1;
+function moves(b,i){const p=b[i],c=col(p),k=p.toLowerCase(),x=i%8,y=i>>3,o=[];
+const at=(dx,dy)=>{const X=x+dx,Y=y+dy;return X<0||X>7||Y<0||Y>7?null:Y*8+X};
+if(k=="p"){const d=-c,a=at(0,d);if(a!=null&&b[a]=="."){o.push(a);if(y==(c>0?6:1)&&b[at(0,2*d)]==".")o.push(at(0,2*d))}
+for(const dx of[-1,1]){const t=at(dx,d);if(t!=null&&col(b[t])==-c)o.push(t)}return o}
+const R=[[1,0],[-1,0],[0,1],[0,-1]],B=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const D=k=="n"?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:k=="r"?R:k=="b"?B:R.concat(B);
+for(const[dx,dy]of D)for(let n=1;n<8;n++){const t=at(dx*n,dy*n);if(t==null||col(b[t])==c)break;o.push(t);if(b[t]!="."||k=="n"||k=="k")break}return o}
+function board(f,z,h,fb){let b=parse(f),sel=null,goal=z;const M=new Set(),w=$("div"),el=$("div",null,"board"),hs=(h||"").split(" ");
+function targets(i){const o=moves(b,i),p=b[i];if(z=="e5d6"&&sq(i)=="e5")o.push(ix("d6"));
+if(p.toLowerCase()=="k"&&i==(col(p)>0?60:4)&&!M.has(i)){const R=col(p)>0?"R":"r";if(b[i+3]==R&&!M.has(i+3)&&b[i+1]+b[i+2]=="..")o.push(i+2);if(b[i-4]==R&&!M.has(i-4)&&b[i-1]+b[i-2]+b[i-3]=="...")o.push(i-2)}return o}
+function apply(s,t){const p=b[s],k=p.toLowerCase();if(k=="p"&&s%8!=t%8&&b[t]==".")b[(s>>3)*8+t%8]=".";
+if(k=="k"&&Math.abs(t-s)==2){const r=t>s?s+3:s-4;b[(s+t)/2]=b[r];b[r]="."}
+b[t]=k=="p"&&(t<8||t>55)?(col(p)>0?"Q":"q"):p;b[s]=".";M.add(s);M.add(t)}
+function draw(){el.innerHTML="";const m=sel==null?[]:targets(sel);b.forEach((p,i)=>{const d=$("button",null,((i%8+(i>>3))%2?"d":""));
+if(p!=".")d.append($("span",{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟\uFE0E"}[p.toLowerCase()],col(p)>0?"w":"b"));
+if(i%8==0||i>55)d.append($("i",i==56?"a1":i%8==0?8-(i>>3):"abcdefgh"[i%8]));
+if(m.includes(i))d.classList.add("m");if(i===sel||hs.includes(sq(i)))d.classList.add("h");
+d.setAttribute("aria-label",sq(i)+" "+p);
+d.onclick=()=>{if(sel!=null&&m.includes(i)){if(!z){apply(sel,i)}else if(sq(sel)+sq(i)==z){apply(sel,i);z=null;fb.textContent="✅ სწორია!"}else fb.textContent="❌ ეს არ არის საუკეთესო სვლა, სცადე სხვა.";sel=null}
+else sel=b[i]!="."&&i!==sel?i:null;draw()};el.append(d)})}
+const reset=$("button","დაფის თავიდან დალაგება","a");reset.onclick=()=>{b=parse(f);z=goal;sel=null;M.clear();if(fb)fb.textContent="";draw()};
+w.append(el,reset);w.set=n=>{b=n;sel=null;draw()};draw();return w}
+function quiz([q,o,a,why]){const d=$("div",`<p><b>${q}</b></p>`,"box"),fb=$("div",null,"fb");o.forEach((t,i)=>{const u=$("button",t,"a");u.onclick=()=>{d.querySelectorAll("button").forEach(v=>v.classList.remove("ok","no"));u.classList.add(i==a?"ok":"no");fb.textContent=i==a?"✅ სწორია. "+why:"❌ ჯერ არა, სცადე კიდევ."};d.append(u)});d.append(fb);return d}
+const Q=[[START,null,"დააჭირე ფიგურას, შემდეგ მონიშნულ უჯრას"],["8/8/8/8/8/8/8/N7",null,"გადაადგილე მხედარი a1-იდან"],["7k/5Q2/6K1/8/8/8/8/8",null,"პატის პოზიცია (შავის სვლაა)"],["r3k2r/8/8/8/8/8/8/R3K2R",null,"სცადე როქი: გადააადგილე მეფე ორი უჯრით"],["4k3/8/2n5/1B6/8/8/8/4K3","b5c6","ითამაშე Bxc6+"],[START,"e2e4","ითამაშე საუკეთესო პირველი სვლა"],["4q3/8/8/4k3/8/8/8/R5K1","a1e1","ხაზოვანი დარტყმა: გამოაცხადე შახი და მოიგე ლაზიერი"],["r3k3/8/8/8/8/5N2/4P3/4K3",null,"ეტლი მხედრისა და პაიკის წინააღმდეგ"],["R5k1/8/6K1/8/8/8/8/8",null,"ეტლის მატის ნიმუში"],["r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR","h5f7","ამოცანა: შამათი ერთ სვლაში"]];
+const slides=[],app=document.getElementById("app");
+function slide(n,title,left,right){const s=$("section",`<h2>${title}</h2>`),t=$("div",null,"two"),a=$("div"),b=$("div");a.append(...left);b.append(...right);t.append(a,b);s.append(t);s.n=n;slides.push(s);app.append(s)}
+const L=(u,t)=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
+slide(0,"ჭადრაკი ნულიდან: დამწყებიდან დამოუკიდებელ მოთამაშემდე",[$("p","აირჩიე სესია. თითოეული დამოუკიდებლადაც იხსნება."),$("ol",S.map((s,i)=>`<li><a href="#s${i+1}">${s.t}</a></li>`).join("")),$("a","თავიდან ბოლომდე","a")],[board(START)]);
+slides[0].querySelector("a.a").onclick=()=>go(1);
+S.forEach((s,i)=>{const fb=$("div",null,"fb"),bd=board(s.f,s.z,s.h,fb),right=[bd,$("p",s.c),fb];
+if(s.g){let k=0;const info=$("p","საწყისი პოზიცია"),step=$("button","შემდეგი სვლა","a"),re=$("button","თავიდან","a");
+step.onclick=()=>{if(k>=G.length)return;const b=parse(START);G.slice(0,++k).forEach(m=>{const f=ix(m),t=ix(m.slice(2));b[t]=b[f];b[f]=".";if(m=="e1c1"){b[ix("d1")]="R";b[ix("a1")]="."}});bd.set(b);info.textContent=Math.ceil(k/2)+(k%2?". ":"... ")+N[k-1]};
+re.onclick=()=>{k=0;bd.set(parse(START));info.textContent="საწყისი პოზიცია"};right.push(info,step,re)}
+slide(i+1,`${i+1}. ${s.t}`,[$("ul",s.p.map(x=>`<li>${x}</li>`).join(""))],right);
+const f2=$("div",null,"fb"),extra=[board(Q[i][0],Q[i][1],"",f2),$("p",Q[i][2]),f2];
+slide(i+1,"შეამოწმე ცოდნა",[$("div",`<b>იცოდი?</b> ${s.x}`,"box"),...s.q.map(quiz),$("div",`<b>შეჯამება.</b> ${s.s}`,"box")],extra)});
+slide(11,"წყაროები",[$("ul",L("https://handbook.fide.com/chapter/E012023","FIDE: ჭადრაკის წესები (ძალაშია 2023 წლიდან)")+L("https://rcc.fide.com/2023-laws-of-chess","FIDE-ის წესების კომისია")+L("https://lichess.org/learn","Lichess: სავარჯიშოები")+L("https://www.britannica.com/topic/chess","Britannica: ჭადრაკის ისტორია"))],[$("p","დაფაზე წერტილები ფიგურის შესაძლო სვლებს აღნიშნავს. სავარჯიშო დაფა რიგრიგობასა და შახის წესს არ ამოწმებს; გარდაქმნისას პაიკი ლაზიერი ხდება.")]);
+let cur=0,list=slides;
+function show(){slides.forEach(s=>s.style.display="none");list[cur].style.display="block";document.getElementById("pos").textContent=`${cur+1}/${list.length}`;scrollTo(0,0)}
+function go(n){cur=Math.max(0,Math.min(list.length-1,n));show()}
+function route(){const m=location.hash.match(/^#s(\d+)$/);list=m?slides.filter(s=>s.n==m[1]):slides;if(!list.length)list=slides;go(0)}
+document.getElementById("prev").onclick=()=>go(cur-1);document.getElementById("next").onclick=()=>go(cur+1);
+addEventListener("keydown",e=>{if(e.key=="ArrowRight")go(cur+1);if(e.key=="ArrowLeft")go(cur-1)});
+addEventListener("hashchange",route);route();
+document.querySelector('header a').onclick=()=>{if(location.hash=="#all")go(0)};
+</script></body></html>
